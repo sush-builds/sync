@@ -3,203 +3,341 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sync — Watch & Cam Party</title>
+  <title>SYNC — Sushant Singh Watch Party</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #05070c;
-      --glass-bg: rgba(255, 255, 255, 0.055);
-      --glass-hover: rgba(255, 255, 255, 0.1);
-      --glass-border: rgba(255, 255, 255, 0.14);
-      --glass-highlight: rgba(255, 255, 255, 0.28);
-      --text: #f8fafc;
-      --muted: rgba(248, 250, 252, 0.56);
-      --accent: #ffffff;
-      --accent-text: #05070c;
-      --glow-1: rgba(56, 189, 248, 0.24);
-      --glow-2: rgba(168, 85, 247, 0.22);
-      --online: #4ade80;
-      --danger: #ff5c5c;
+      --bg-paper: #efeee8;
+      --green: #1b3b2b;
+      --green-dark: #12281d;
+      --green-soft: rgba(27, 59, 43, 0.08);
+      --green-border: rgba(27, 59, 43, 0.16);
+      --card-white: #ffffff;
+      --ink: #111111;
+      --muted: #5e635f;
+      --online: #16a34a;
+      --danger: #dc2626;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
     }
 
     body {
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 12% 14%, var(--glow-1), transparent 44%),
-        radial-gradient(circle at 86% 18%, var(--glow-2), transparent 46%),
-        radial-gradient(circle at 50% 92%, rgba(99, 102, 241, 0.16), transparent 50%);
-      background-attachment: fixed;
-      color: var(--text);
+      background-color: var(--bg-paper);
+      color: var(--ink);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      -webkit-font-smoothing: antialiased;
+      position: relative;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    button, input {
+    /* Giant Editorial Watermark Background ("SYNC PARTY") */
+    .bg-watermark {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.055;
+      user-select: none;
+    }
+
+    .bg-watermark-main {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: clamp(7rem, 22vw, 20rem);
+      line-height: 0.85;
+      color: var(--green);
+      letter-spacing: -0.02em;
+    }
+
+    .bg-watermark-script {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(3.5rem, 10vw, 9rem);
+      color: var(--green);
+      margin-top: -24px;
+    }
+
+    button, input, select {
       font: inherit;
       outline: none;
     }
 
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(26px) saturate(165%);
-      -webkit-backdrop-filter: blur(26px) saturate(165%);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    /* ID Card Base Component */
+    .id-card {
+      position: relative;
+      background: var(--card-white);
+      border-radius: 22px;
+      box-shadow:
+        0 20px 42px rgba(27, 59, 43, 0.1),
+        0 2px 6px rgba(0, 0, 0, 0.04),
+        inset 0 0 0 1px rgba(27, 59, 43, 0.09);
+      z-index: 1;
     }
 
-    /* Join Lobby */
+    .lanyard-strap {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 26px;
+      background: linear-gradient(180deg, rgba(27, 59, 43, 0.25), var(--green));
+      border-radius: 4px 4px 0 0;
+    }
+
+    .lanyard-clip {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 15px;
+      background: #d8dbd9;
+      border: 1.5px solid #8a908c;
+      border-radius: 3px;
+      z-index: 3;
+    }
+
+    .punch-slot {
+      width: 52px;
+      height: 8px;
+      background: var(--bg-paper);
+      border-radius: 999px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+      margin: 0 auto 12px;
+    }
+
+    /* Circular Green Stamp ("THE GOAT" style) */
+    .stamp-badge {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--green);
+      color: var(--bg-paper);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: 'Anton', sans-serif;
+      font-size: 0.66rem;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transform: rotate(12deg);
+      box-shadow: 0 6px 14px rgba(27, 59, 43, 0.24);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background: var(--card-white);
+      color: var(--green);
+      border: 1.5px solid var(--green-border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--green-soft);
+      border-color: var(--green);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: var(--bg-paper);
+      border-color: var(--green);
+    }
+
+    .btn-green:hover:not(:disabled) {
+      background: var(--green-dark);
+      border-color: var(--green-dark);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(220, 38, 38, 0.08);
+      border-color: var(--danger);
+    }
+
+    .input {
+      width: 100%;
+      background: var(--bg-paper);
+      border: 1.5px solid var(--green-border);
+      color: var(--ink);
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--green);
+      background: #ffffff;
+    }
+
+    /* ================= LOBBY ID PASS ================= */
     .lobby-wrap {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 44px 20px;
+      position: relative;
+      z-index: 2;
     }
 
     .lobby-card {
       width: 100%;
-      max-width: 410px;
-      border-radius: 26px;
-      padding: 32px;
+      max-width: 400px;
+      padding: 34px 28px 28px;
     }
 
-    .lobby-card h1 {
-      font-size: 1.35rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
+    .lobby-title {
+      text-align: center;
+      font-family: 'Anton', sans-serif;
+      font-size: 1.7rem;
+      color: var(--green);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
     }
 
-    .lobby-card p {
+    .lobby-sub {
+      text-align: center;
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 1.15rem;
       color: var(--muted);
-      font-size: 0.88rem;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .field {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .field label {
       display: block;
-      font-size: 0.74rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 6px;
-    }
-
-    .input {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--glass-border);
-      color: var(--text);
-      padding: 11px 14px;
-      border-radius: 13px;
-      font-size: 0.9rem;
-    }
-
-    .input:focus {
-      border-color: var(--glass-highlight);
-    }
-
-    .btn {
-      background: var(--glass-bg);
-      color: var(--text);
-      border: 1px solid var(--glass-border);
-      padding: 8px 14px;
-      border-radius: 12px;
-      font-size: 0.84rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      backdrop-filter: blur(12px);
-    }
-
-    .btn:hover {
-      background: var(--glass-hover);
-      border-color: var(--glass-highlight);
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
       font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 5px;
     }
 
-    .btn-primary:hover {
-      background: #e2e8f0;
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
     }
 
-    .btn-active-cam {
-      background: rgba(74, 222, 128, 0.18);
-      border-color: var(--online);
-      color: var(--online);
+    .role-tab {
+      padding: 9px;
+      border-radius: 10px;
+      border: 1.5px solid var(--green-border);
+      background: var(--bg-paper);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      color: var(--muted);
     }
 
-    .btn-muted {
-      background: rgba(255, 92, 92, 0.16);
-      border-color: var(--danger);
-      color: var(--danger);
+    .role-tab.active {
+      background: var(--green);
+      color: var(--bg-paper);
+      border-color: var(--green);
     }
 
-    /* App Shell */
+    /* ================= MAIN WORKSPACE ================= */
     .app-shell {
       width: 100%;
-      max-width: 1400px;
+      max-width: 1420px;
       margin: 0 auto;
       padding: 16px 20px 28px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
       flex: 1;
+      position: relative;
+      z-index: 2;
     }
 
-    header {
+    header.top-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 13px 20px;
-      border-radius: 20px;
+      padding: 14px 20px;
     }
 
-    .brand {
+    .brand-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.35rem;
+      color: var(--green);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .mono-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
       font-weight: 600;
-      font-size: 1rem;
-    }
-
-    .live-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--online);
-      box-shadow: 0 0 10px var(--online);
-    }
-
-    .room-pill {
-      padding: 4px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--glass-border);
-      color: var(--muted);
+      background: var(--bg-paper);
+      border: 1px solid var(--green-border);
+      color: var(--green);
+    }
+
+    .mono-pill.host-badge {
+      background: var(--green);
+      color: var(--bg-paper);
+      border-color: var(--green);
     }
 
     .header-actions {
@@ -209,55 +347,130 @@
       gap: 8px;
     }
 
-    /* Main Grid */
+    /* Two-Column Stage + Right Sidebar */
     .workspace {
       display: grid;
-      grid-template-columns: 1fr 380px;
-      gap: 16px;
-      flex: 1;
+      grid-template-columns: 1fr 390px;
+      gap: 18px;
+      align-items: start;
     }
 
-    .stage-col {
+    /* LEFT PANEL: PLAYABLE STAGE */
+    .stage-card {
+      padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    .media-bar {
+    .stage-top-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--green-border);
+    }
+
+    .mode-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--green-border);
+      background: var(--bg-paper);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--green);
+      color: var(--bg-paper);
+      border-color: var(--green);
+    }
+
+    .host-control-bar {
       display: flex;
       gap: 8px;
-      padding: 10px 12px;
-      border-radius: 18px;
     }
 
-    .media-bar .input {
-      padding: 9px 13px;
-      font-size: 0.86rem;
+    .host-control-bar .input {
+      padding: 8px 12px;
+      font-size: 0.84rem;
     }
 
-    .player-card {
+    .guest-lock-banner {
+      background: var(--bg-paper);
+      border: 1px dashed var(--green-border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 16:9 Stage Screen */
+    .player-viewport {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
-      border-radius: 22px;
+      background: #0b0e0c;
+      border-radius: 14px;
       overflow: hidden;
-      background: rgba(0, 0, 0, 0.65);
+      border: 2px solid var(--green);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    #yt-player, #html5-player {
+    #yt-player, #html5-player, #screen-player, #cobrowse-frame {
       width: 100%;
       height: 100%;
       border: none;
+      background: #000;
     }
 
-    .player-placeholder {
+    #cobrowse-frame {
+      background: #ffffff;
+    }
+
+    /* Guest input shield so guests cannot pause/seek/change host stream */
+    .guest-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      background: transparent;
+    }
+
+    .stage-empty {
       text-align: center;
-      color: var(--muted);
-      padding: 24px;
-      font-size: 0.9rem;
+      color: var(--bg-paper);
+      padding: 28px;
+      max-width: 440px;
+    }
+
+    .stage-empty h3 {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.03em;
+      margin-bottom: 6px;
+    }
+
+    .stage-empty p {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      line-height: 1.45;
     }
 
     #reaction-layer {
@@ -265,76 +478,72 @@
       inset: 0;
       pointer-events: none;
       overflow: hidden;
-      z-index: 20;
+      z-index: 25;
     }
 
     .floating-emoji {
       position: absolute;
-      bottom: 18px;
-      font-size: 2rem;
-      animation: floatUp 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      bottom: 16px;
+      font-size: 2.1rem;
+      animation: floatUp 2.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes floatUp {
       0% { transform: translateY(0) scale(0.7); opacity: 0; }
-      15% { opacity: 1; transform: translateY(-20px) scale(1.1); }
-      100% { transform: translateY(-260px) scale(1); opacity: 0; }
+      15% { opacity: 1; transform: translateY(-22px) scale(1.15); }
+      100% { transform: translateY(-280px) scale(1); opacity: 0; }
     }
 
-    .dock {
+    /* Stage Bottom Dock */
+    .stage-dock {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 16px;
-      border-radius: 18px;
+      padding-top: 6px;
     }
 
-    .dock-group {
+    .emoji-strip {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .emoji-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--glass-border);
-      border-radius: 11px;
-      padding: 6px 10px;
-      font-size: 1.05rem;
+      background: var(--bg-paper);
+      border: 1px solid var(--green-border);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 1rem;
       cursor: pointer;
+      transition: transform 0.14s ease;
     }
 
     .emoji-btn:hover {
-      transform: scale(1.15);
-      background: rgba(255, 255, 255, 0.14);
+      transform: scale(1.16);
+      border-color: var(--green);
     }
 
-    /* Right Sidebar: Camera Grid + Chat */
-    .sidebar {
-      border-radius: 22px;
+    /* RIGHT PANEL: CAMERAS + FUN STOPS + CHAT */
+    .right-col {
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      max-height: 800px;
+      gap: 16px;
     }
 
-    .cam-section {
-      padding: 12px;
-      border-bottom: 1px solid var(--glass-border);
-      background: rgba(0, 0, 0, 0.22);
+    /* Camera ID Card */
+    .cam-card {
+      padding: 26px 16px 16px;
+      margin-top: 14px;
     }
 
-    .cam-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
+    .cam-card-title {
+      text-align: center;
+      font-family: 'Anton', sans-serif;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      color: var(--green);
+      margin-bottom: 10px;
     }
 
     .cam-grid {
@@ -346,13 +555,10 @@
     .cam-tile {
       position: relative;
       aspect-ratio: 4 / 3;
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: #141916;
+      border: 1.5px solid var(--green-border);
     }
 
     .cam-tile video {
@@ -365,98 +571,192 @@
       transform: scaleX(-1);
     }
 
-    .cam-label {
+    .cam-name-tag {
       position: absolute;
       bottom: 6px;
-      left: 8px;
-      background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(8px);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      color: #fff;
+      left: 6px;
+      background: var(--card-white);
+      color: var(--green);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
-    .cam-empty {
+    .cam-placeholder {
       grid-column: span 2;
-      padding: 14px;
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      border: 1px dashed rgba(255, 255, 255, 0.14);
+      background: var(--bg-paper);
+      border: 1px dashed var(--green-border);
       border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* Fun Stops & Soundboard Card */
+    .fun-card {
+      padding: 14px 16px;
+    }
+
+    .section-mini-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .sfx-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .sfx-btn {
+      background: var(--bg-paper);
+      border: 1px solid var(--green-border);
+      border-radius: 8px;
+      padding: 7px 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--green);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .sfx-btn:hover {
+      background: var(--green);
+      color: var(--bg-paper);
+    }
+
+    /* Live Chat Card */
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      height: 360px;
+    }
+
+    .chat-header {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--green-border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--green);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .chat-messages {
       flex: 1;
-      padding: 14px;
+      padding: 12px 14px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      min-height: 240px;
+      gap: 8px;
+      background: rgba(239, 238, 232, 0.45);
     }
 
     .msg {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 8px 12px;
-      border-radius: 14px;
-      font-size: 0.85rem;
-      line-height: 1.4;
+      background: var(--card-white);
+      border: 1px solid var(--green-border);
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      line-height: 1.38;
       word-break: break-word;
+      max-width: 88%;
     }
 
     .msg.self {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.2);
+      background: var(--green);
+      color: var(--bg-paper);
+      border-color: var(--green);
       align-self: flex-end;
-      max-width: 88%;
     }
 
     .msg.system {
       background: transparent;
       border: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
       color: var(--muted);
-      font-size: 0.76rem;
       text-align: center;
-      padding: 3px 0;
+      align-self: center;
+      max-width: 100%;
     }
 
     .msg-meta {
-      font-size: 0.7rem;
-      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      opacity: 0.7;
       margin-bottom: 2px;
     }
 
     .chat-form {
       display: flex;
-      gap: 8px;
-      padding: 12px;
-      border-top: 1px solid var(--glass-border);
-      background: rgba(0, 0, 0, 0.25);
+      gap: 6px;
+      padding: 10px;
+      border-top: 1px solid var(--green-border);
+      background: var(--card-white);
     }
 
     .chat-form .input {
-      padding: 9px 12px;
-      font-size: 0.85rem;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+    }
+
+    /* Footer matching sushantsingh.com.np */
+    footer.editorial-footer {
+      width: 100%;
+      max-width: 1420px;
+      margin: auto auto 0;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      position: relative;
+      z-index: 2;
+    }
+
+    footer .center-italic {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      color: var(--ink);
     }
 
     #toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%) translateY(10px);
-      background: rgba(255, 255, 255, 0.92);
-      color: #05070c;
+      background: var(--green);
+      color: var(--bg-paper);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
       padding: 9px 18px;
       border-radius: 999px;
-      font-size: 0.83rem;
-      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(27, 59, 43, 0.3);
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 200;
+      z-index: 300;
     }
 
     #toast.show {
@@ -468,110 +768,203 @@
       display: none !important;
     }
 
-    @media (max-width: 960px) {
+    @media (max-width: 1020px) {
       .workspace {
         grid-template-columns: 1fr;
       }
-      .sidebar {
-        max-height: none;
+      footer.editorial-footer {
+        flex-direction: column;
+        gap: 6px;
+        text-align: center;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- LOBBY VIEW -->
+  <!-- Background Watermark matching sushantsingh.com.np -->
+  <div class="bg-watermark">
+    <div class="bg-watermark-main">SUSHANT</div>
+    <div class="bg-watermark-script">Watch Party</div>
+  </div>
+
+  <!-- ================= LOBBY ID CARD ================= -->
   <div id="lobby-view" class="lobby-wrap">
-    <form id="join-form" class="lobby-card glass">
-      <h1>sync.sushantsingh.com.np</h1>
-      <p>Watch together with live camera, mic, and instant chat.</p>
-      <div class="field">
-        <label>Your Display Name</label>
-        <input type="text" id="display-name" class="input" placeholder="e.g. Sushant" required maxlength="24" />
+    <form id="join-form" class="id-card lobby-card">
+      <div class="lanyard-strap"></div>
+      <div class="lanyard-clip"></div>
+      <div class="punch-slot"></div>
+      <div class="stamp-badge">SYNC<br>PASS</div>
+
+      <div class="lobby-title">SYNC PARTY PASS</div>
+      <div class="lobby-sub">sync.sushantsingh.com.np</div>
+
+      <div class="role-tabs">
+        <div class="role-tab active" id="tab-host" onclick="selectRole('host')">CREATE AS HOST</div>
+        <div class="role-tab" id="tab-guest" onclick="selectRole('guest')">JOIN AS GUEST</div>
       </div>
+
       <div class="field">
-        <label>Room Code</label>
-        <input type="text" id="room-code" class="input" placeholder="e.g. movie-night" required maxlength="32" />
+        <label>Your Name</label>
+        <input type="text" id="display-name" class="input" placeholder="Sushant Singh" required maxlength="24" />
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">Enter Party Room</button>
+
+      <div class="field">
+        <label>Room ID</label>
+        <input type="text" id="room-code" class="input" placeholder="kathmandu-night" required maxlength="32" />
+      </div>
+
+      <div class="field" id="host-pin-field">
+        <label>Host Secret PIN (Protects Host Controls)</label>
+        <input type="text" id="host-pin" class="input" placeholder="e.g. 2026" maxlength="16" />
+      </div>
+
+      <button type="submit" class="btn btn-green" style="width:100%; padding:11px;">ENTER WATCH ROOM →</button>
     </form>
   </div>
 
-  <!-- ROOM VIEW -->
+  <!-- ================= MAIN ROOM VIEW ================= -->
   <div id="room-view" class="app-shell hidden">
-    <header class="glass">
-      <div class="brand">
-        <span class="live-dot"></span>
-        <span>sync.sushantsingh.com.np</span>
-        <span class="room-pill" id="room-badge">#room</span>
+    <header class="id-card top-bar">
+      <div class="brand-group">
+        <span class="brand-logo">SYNC.SUSHANTSINGH.COM.NP</span>
+        <span class="mono-pill" id="room-badge">#ROOM</span>
+        <span class="mono-pill" id="role-badge">GUEST</span>
       </div>
+
       <div class="header-actions">
-        <button id="toggle-cam-btn" class="btn">Turn On Camera</button>
-        <button id="toggle-mic-btn" class="btn hidden">Mute Mic</button>
-        <button id="copy-invite-btn" class="btn">Copy Invite</button>
-        <button id="leave-btn" class="btn">Leave</button>
+        <button id="toggle-cam-btn" class="btn">CAM OFF</button>
+        <button id="toggle-mic-btn" class="btn hidden">MIC ON</button>
+        <button id="copy-guest-link-btn" class="btn">INVITE GUEST</button>
+        <button id="claim-host-btn" class="btn hidden">CLAIM HOST</button>
+        <button id="leave-btn" class="btn btn-danger">EXIT</button>
       </div>
     </header>
 
     <div class="workspace">
-      <!-- LEFT: VIDEO STAGE -->
-      <div class="stage-col">
-        <form id="media-form" class="media-bar glass">
-          <input
-            type="url"
-            id="media-url-input"
-            class="input"
-            placeholder="Paste YouTube link or direct .mp4 / .webm / .mp3 URL..."
-            required
-          />
-          <button type="submit" class="btn btn-primary">Load for All</button>
-        </form>
-
-        <div class="player-card glass">
-          <div id="reaction-layer"></div>
-          <div id="player-placeholder" class="player-placeholder">
-            Paste a YouTube link or R2 media URL above, or click <strong>Turn On Camera</strong> to hang out.
+      <!-- LEFT PANEL: HOST-CONTROLLED PLAYABLE STAGE -->
+      <section class="id-card stage-card">
+        <div class="stage-top-strip">
+          <div class="mode-switcher" id="host-mode-tabs">
+            <button class="mode-btn active" data-mode="video" onclick="switchHostMode('video')">1. VIDEO / YT</button>
+            <button class="mode-btn" data-mode="screen" onclick="switchHostMode('screen')">2. HOST SCREEN SHARE</button>
+            <button class="mode-btn" data-mode="browser" onclick="switchHostMode('browser')">3. CO-BROWSE URL</button>
           </div>
-          <div id="yt-player" class="hidden"></div>
-          <video id="html5-player" class="hidden" controls playsinline></video>
+          <span class="mono-pill" id="sync-status">IDLE</span>
         </div>
 
-        <div class="dock glass">
-          <div class="dock-group">
-            <button id="sync-now-btn" class="btn btn-primary">Sync Everyone to Me</button>
-            <span id="sync-status" style="font-size:0.8rem; color:var(--muted);">Ready</span>
+        <!-- HOST CONTROLS (ONLY VISIBLE TO HOST) -->
+        <div id="host-controls-wrap">
+          <!-- Mode 1: Video URL -->
+          <form id="video-form" class="host-control-bar">
+            <input type="url" id="video-url-input" class="input" placeholder="Host: Paste YouTube link or R2 .mp4/.webm/.mp3 URL..." required />
+            <button type="submit" class="btn btn-green">LOAD VIDEO</button>
+          </form>
+
+          <!-- Mode 2: Host Screen Share -->
+          <div id="screen-controls" class="host-control-bar hidden">
+            <button type="button" id="start-screen-btn" class="btn btn-green" style="flex:1;">START SHARING SCREEN / TAB AUDIO</button>
+            <button type="button" id="stop-screen-btn" class="btn btn-danger hidden">STOP SCREEN SHARE</button>
           </div>
-          <div class="dock-group">
+
+          <!-- Mode 3: Host Co-Browse -->
+          <form id="browser-form" class="host-control-bar hidden">
+            <input type="text" id="browser-url-input" class="input" placeholder="Host: Enter website URL or subdomain (e.g. https://sushantsingh.com.np)..." required />
+            <button type="submit" class="btn btn-green">HOST BROWSER</button>
+          </form>
+        </div>
+
+        <!-- GUEST READ-ONLY BANNER (VISIBLE TO GUESTS) -->
+        <div id="guest-lock-banner" class="guest-lock-banner hidden">
+          <span>LOCKED TO HOST STREAM // ONLY THE HOST CAN CHANGE MEDIA OR CONTROLS</span>
+          <a id="guest-external-link" href="#" target="_blank" rel="noopener" class="btn hidden" style="padding:4px 9px; font-size:0.66rem;">OPEN TAB ↗</a>
+        </div>
+
+        <!-- 16:9 PLAYABLE VIEWPORT -->
+        <div class="player-viewport">
+          <div id="reaction-layer"></div>
+          <div id="guest-shield" class="guest-shield hidden"></div>
+
+          <div id="stage-empty" class="stage-empty">
+            <h3>WAITING FOR HOST</h3>
+            <p>The host can load a YouTube video, stream their live screen, or launch a shared browser session here.</p>
+          </div>
+
+          <div id="yt-player" class="hidden"></div>
+          <video id="html5-player" class="hidden" controls playsinline></video>
+          <video id="screen-player" class="hidden" autoplay playsinline></video>
+          <iframe id="cobrowse-frame" class="hidden" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+
+        <!-- BOTTOM STAGE DOCK -->
+        <div class="stage-dock">
+          <div id="host-sync-actions" style="display:flex; gap:8px;">
+            <button id="force-sync-btn" class="btn btn-green">FORCE SYNC ALL</button>
+            <button id="toggle-guest-chat-btn" class="btn">GUEST CHAT: ON</button>
+          </div>
+
+          <div class="emoji-strip">
             <button class="emoji-btn" data-emoji="🔥">🔥</button>
             <button class="emoji-btn" data-emoji="😂">😂</button>
             <button class="emoji-btn" data-emoji="🤯">🤯</button>
             <button class="emoji-btn" data-emoji="❤️">❤️</button>
             <button class="emoji-btn" data-emoji="👏">👏</button>
+            <button class="emoji-btn" data-emoji="💀">💀</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- RIGHT: LIVE CAMERAS + CHAT -->
-      <aside class="sidebar glass">
-        <div class="cam-section">
-          <div class="cam-header">
-            <span>Party Cams</span>
-            <span><span id="member-count">1</span> in room</span>
-          </div>
+      <!-- RIGHT PANEL: CAMERA ID CARD + FUN STOPS + CHAT -->
+      <aside class="right-col">
+        <!-- CAMERA PREVIEW ID CARD -->
+        <div class="id-card cam-card">
+          <div class="lanyard-strap"></div>
+          <div class="lanyard-clip"></div>
+          <div class="punch-slot"></div>
+          <div class="stamp-badge" style="width:44px; height:44px; font-size:0.58rem; top:12px; right:12px;">LIVE<br>CAM</div>
+
+          <div class="cam-card-title">PARTY CAMS (<span id="member-count">1</span>)</div>
           <div class="cam-grid" id="cam-grid">
-            <div class="cam-empty" id="cam-empty">No cameras active yet</div>
+            <div class="cam-placeholder" id="cam-empty">Click "CAM OFF" in top bar to turn on your camera</div>
           </div>
         </div>
 
-        <div class="chat-messages" id="chat-messages"></div>
+        <!-- FUN PARTY STOPS (SOUNDBOARD + DICE/DECIDER) -->
+        <div class="id-card fun-card">
+          <div class="section-mini-label">
+            <span>FUN STOPS // PARTY DECK</span>
+            <span id="sfx-status">READY</span>
+          </div>
+          <div class="sfx-grid">
+            <button class="sfx-btn" onclick="triggerSfx('horn')">AIRHORN</button>
+            <button class="sfx-btn" onclick="triggerSfx('boom')">BOOM</button>
+            <button class="sfx-btn" onclick="triggerSfx('ding')">DING!</button>
+            <button class="sfx-btn" onclick="rollPartyPick()">PICK ONE</button>
+          </div>
+        </div>
 
-        <form id="chat-form" class="chat-form">
-          <input type="text" id="chat-input" class="input" placeholder="Send a message..." autocomplete="off" maxlength="400" />
-          <button type="submit" class="btn btn-primary">Send</button>
-        </form>
+        <!-- LIVE CHAT CARD -->
+        <div class="id-card chat-card">
+          <div class="chat-header">
+            <span>LIVE ROOM CHAT</span>
+            <span id="members-inline" style="font-weight:400; color:var(--muted);">1 online</span>
+          </div>
+          <div class="chat-messages" id="chat-messages"></div>
+          <form id="chat-form" class="chat-form">
+            <input type="text" id="chat-input" class="input" placeholder="Say something..." autocomplete="off" maxlength="350" />
+            <button type="submit" id="chat-send-btn" class="btn btn-green">SEND</button>
+          </form>
+        </div>
       </aside>
     </div>
   </div>
+
+  <!-- Footer matching sushantsingh.com.np -->
+  <footer class="editorial-footer">
+    <span>@sushantsingh</span>
+    <span class="center-italic">Sync Room — Watch together in real time. ♡</span>
+    <span id="footer-counter">01 / 01</span>
+  </footer>
 
   <div id="toast"></div>
 
@@ -590,20 +983,26 @@
     const clientId = crypto.randomUUID();
     let userName = localStorage.getItem("sync_name") || "";
     let roomId = "";
+    let isHost = false;
+    let hostPin = "";
+    let guestChatEnabled = true;
     let channel = null;
 
-    // Media & Sync State
-    let activeMode = null;
+    // Stage State
+    let stageMode = "video"; // "video" | "screen" | "browser"
     let currentMediaUrl = "";
     let ytPlayer = null;
     let ytReady = false;
     let suppressBroadcast = false;
 
-    // WebRTC Camera State
-    let localStream = null;
+    // WebRTC State (Handles both Camera stream and Host Screen Share stream)
+    let localCamStream = null;
+    let localScreenStream = null;
     let micMuted = false;
-    const peers = {}; // peerId -> RTCPeerConnection
-    const peerNames = {}; // peerId -> displayName
+    const camPeers = {}; // peerId -> RTCPeerConnection
+    const screenPeers = {}; // peerId -> RTCPeerConnection (Host -> Guest screen stream)
+    const peerNames = {};
+
     const RTC_CONFIG = {
       iceServers: [
         { urls: "stun:stun.l.google.com:19302" },
@@ -613,7 +1012,9 @@
 
     const html5Player = document.getElementById("html5-player");
     const ytContainer = document.getElementById("yt-player");
-    const placeholderEl = document.getElementById("player-placeholder");
+    const screenPlayer = document.getElementById("screen-player");
+    const cobrowseFrame = document.getElementById("cobrowse-frame");
+    const stageEmpty = document.getElementById("stage-empty");
     const syncStatusEl = document.getElementById("sync-status");
 
     function showToast(msg) {
@@ -623,7 +1024,18 @@
       setTimeout(() => t.classList.remove("show"), 2600);
     }
 
+    // Lobby Role Selection & URL Pre-fill
     const params = new URLSearchParams(window.location.search);
+    let selectedLobbyRole = params.get("room") ? "guest" : "host";
+
+    window.selectRole = (role) => {
+      selectedLobbyRole = role;
+      document.getElementById("tab-host").classList.toggle("active", role === "host");
+      document.getElementById("tab-guest").classList.toggle("active", role === "guest");
+      document.getElementById("host-pin-field").classList.toggle("hidden", role !== "host");
+    };
+
+    selectRole(selectedLobbyRole);
     document.getElementById("display-name").value = userName;
     document.getElementById("room-code").value =
       params.get("room") || Math.random().toString(36).substring(2, 7);
@@ -641,23 +1053,67 @@
       return null;
     }
 
-    // Join Room
+    // Enter Room
     document.getElementById("join-form").addEventListener("submit", (e) => {
       e.preventDefault();
       userName = document.getElementById("display-name").value.trim();
       roomId = document.getElementById("room-code").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
-      if (!userName || !roomId) return;
+      hostPin = document.getElementById("host-pin").value.trim() || "2026";
+      isHost = selectedLobbyRole === "host";
 
+      if (!userName || !roomId) return;
       localStorage.setItem("sync_name", userName);
       window.history.replaceState({}, "", `${window.location.pathname}?room=${encodeURIComponent(roomId)}`);
 
-      document.getElementById("room-badge").textContent = `#${roomId}`;
+      document.getElementById("room-badge").textContent = `#${roomId.toUpperCase()}`;
       document.getElementById("lobby-view").classList.add("hidden");
       document.getElementById("room-view").classList.remove("hidden");
 
+      applyRolePermissionsUI();
       connectRealtimeRoom();
     });
 
+    function applyRolePermissionsUI() {
+      const roleBadge = document.getElementById("role-badge");
+      roleBadge.textContent = isHost ? "HOST (LOCKED AUTHORITY)" : "GUEST (VIEW ONLY)";
+      roleBadge.classList.toggle("host-badge", isHost);
+
+      document.getElementById("host-mode-tabs").classList.toggle("hidden", !isHost);
+      document.getElementById("host-controls-wrap").classList.toggle("hidden", !isHost);
+      document.getElementById("host-sync-actions").classList.toggle("hidden", !isHost);
+
+      document.getElementById("guest-lock-banner").classList.toggle("hidden", isHost);
+      document.getElementById("guest-shield").classList.toggle("hidden", isHost);
+      document.getElementById("claim-host-btn").classList.toggle("hidden", isHost);
+
+      // Update chat input state for guests
+      const chatInput = document.getElementById("chat-input");
+      const chatBtn = document.getElementById("chat-send-btn");
+      if (!isHost && !guestChatEnabled) {
+        chatInput.disabled = true;
+        chatBtn.disabled = true;
+        chatInput.placeholder = "Host muted guest chat...";
+      } else {
+        chatInput.disabled = false;
+        chatBtn.disabled = false;
+        chatInput.placeholder = "Say something...";
+      }
+    }
+
+    // Claim Host with Secret PIN
+    document.getElementById("claim-host-btn").addEventListener("click", () => {
+      const entered = prompt("Enter Host Secret PIN:");
+      if (!entered) return;
+      channel.send({
+        type: "broadcast",
+        event: "verify_host_pin",
+        payload: { from: clientId, pin: entered, name: userName }
+      });
+    });
+
+    // ==========================================
+    // SUPABASE REALTIME CONNECTION
+    // ==========================================
     function connectRealtimeRoom() {
       channel = sb.channel(`watch-room:${roomId}`, {
         config: {
@@ -666,86 +1122,151 @@
         }
       });
 
-      // Presence tracking
+      // Presence
       channel.on("presence", { event: "sync" }, () => {
         const state = channel.presenceState();
         const activeIds = new Set(Object.keys(state));
-        document.getElementById("member-count").textContent = activeIds.size;
+        const count = activeIds.size;
+        document.getElementById("member-count").textContent = count;
+        document.getElementById("members-inline").textContent = `${count} online`;
+        document.getElementById("footer-counter").textContent = `01 / ${String(count).padStart(2, "0")}`;
 
         for (const [id, entries] of Object.entries(state)) {
           if (entries[0]?.name) peerNames[id] = entries[0].name;
         }
 
-        // Clean up peers who left
-        for (const peerId of Object.keys(peers)) {
-          if (!activeIds.has(peerId)) {
-            closePeer(peerId);
-          }
+        for (const peerId of Object.keys(camPeers)) {
+          if (!activeIds.has(peerId)) closeCamPeer(peerId);
+        }
+        for (const peerId of Object.keys(screenPeers)) {
+          if (!activeIds.has(peerId)) closeScreenPeer(peerId);
         }
       });
 
-      // WebRTC Signaling over Supabase Broadcast
-      channel.on("broadcast", { event: "rtc_signal" }, async ({ payload }) => {
+      // Host PIN verification
+      channel.on("broadcast", { event: "verify_host_pin" }, ({ payload }) => {
+        if (!isHost) return;
+        if (payload.pin === hostPin) {
+          isHost = false;
+          applyRolePermissionsUI();
+          channel.send({
+            type: "broadcast",
+            event: "host_transferred",
+            payload: { newHostId: payload.from, newHostName: payload.name, pin: hostPin }
+          });
+          appendSystemMessage(`Host transferred to ${payload.name}`);
+        }
+      });
+
+      channel.on("broadcast", { event: "host_transferred" }, ({ payload }) => {
+        if (payload.newHostId === clientId) {
+          isHost = true;
+          hostPin = payload.pin;
+          applyRolePermissionsUI();
+          showToast("You are now the Room Host!");
+        }
+        appendSystemMessage(`${payload.newHostName} is now the Host`);
+      });
+
+      // Host Stage Sync Events (Guests only obey Host)
+      channel.on("broadcast", { event: "host_stage_update" }, ({ payload }) => {
+        if (isHost) return;
+        guestChatEnabled = payload.guestChatEnabled ?? guestChatEnabled;
+        applyRolePermissionsUI();
+
+        if (payload.mode === "video" && payload.url) {
+          activateStageViewport("video");
+          loadVideoLocally(payload.url, payload.time || 0, payload.playing || false);
+          syncStatusEl.textContent = "HOST VIDEO";
+        } else if (payload.mode === "browser" && payload.url) {
+          activateStageViewport("browser");
+          loadBrowserLocally(payload.url);
+          syncStatusEl.textContent = "HOST BROWSER";
+        } else if (payload.mode === "screen_stopped") {
+          activateStageViewport("empty");
+          syncStatusEl.textContent = "SCREEN ENDED";
+        }
+      });
+
+      channel.on("broadcast", { event: "host_playback" }, ({ payload }) => {
+        if (isHost) return;
+        applyRemotePlayback(payload.action, payload.time);
+      });
+
+      // Auto-sync late joiners
+      channel.on("broadcast", { event: "request_state" }, async ({ payload }) => {
+        if (isHost) {
+          const state = getCurrentVideoState();
+          channel.send({
+            type: "broadcast",
+            event: "host_stage_update",
+            payload: {
+              mode: stageMode,
+              url: currentMediaUrl,
+              time: state.time,
+              playing: state.playing,
+              guestChatEnabled
+            }
+          });
+          if (localScreenStream && payload?.from) {
+            await createScreenOfferForGuest(payload.from);
+          }
+        }
+        if (localCamStream && payload?.from) {
+          await createCamOfferForPeer(payload.from);
+        }
+      });
+
+      // WebRTC Camera & Screen Signaling
+      channel.on("broadcast", { event: "rtc_cam" }, async ({ payload }) => {
         if (payload.to && payload.to !== clientId) return;
         const fromId = payload.from;
         if (payload.senderName) peerNames[fromId] = payload.senderName;
 
-        if (payload.type === "cam_ready") {
-          // A peer turned on their camera; initiate offer if we don't have a connection yet
-          await createOfferForPeer(fromId);
-        } else if (payload.type === "cam_stopped") {
-          removeVideoTile(fromId);
-          closePeer(fromId);
-        } else if (payload.type === "offer") {
-          await handleOffer(fromId, payload.sdp);
-        } else if (payload.type === "answer") {
-          const pc = peers[fromId];
-          if (pc) await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-        } else if (payload.type === "ice") {
-          const pc = peers[fromId];
-          if (pc && payload.candidate) {
+        if (payload.type === "cam_ready") await createCamOfferForPeer(fromId);
+        else if (payload.type === "cam_stopped") closeCamPeer(fromId);
+        else if (payload.type === "offer") await handleCamOffer(fromId, payload.sdp);
+        else if (payload.type === "answer" && camPeers[fromId]) {
+          await camPeers[fromId].setRemoteDescription(new RTCSessionDescription(payload.sdp));
+        } else if (payload.type === "ice" && camPeers[fromId] && payload.candidate) {
+          try { await camPeers[fromId].addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch {}
+        }
+      });
+
+      channel.on("broadcast", { event: "rtc_screen" }, async ({ payload }) => {
+        if (payload.to && payload.to !== clientId) return;
+        const fromId = payload.from;
+
+        if (payload.type === "offer" && !isHost) {
+          await handleScreenOfferAsGuest(fromId, payload.sdp);
+        } else if (payload.type === "answer" && isHost && screenPeers[fromId]) {
+          await screenPeers[fromId].setRemoteDescription(new RTCSessionDescription(payload.sdp));
+        } else if (payload.type === "ice" && payload.candidate) {
+          const pc = isHost ? screenPeers[fromId] : screenPeers["host"];
+          if (pc) {
             try { await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)); } catch {}
           }
         }
       });
 
-      // Chat, Reactions, Video Sync
+      // Chat, Reactions, Fun SFX
       channel.on("broadcast", { event: "chat" }, ({ payload }) => {
-        appendChatMessage(payload.sender, payload.text, false);
+        appendChatMessage(payload.sender, payload.text, false, payload.isHost);
       });
 
       channel.on("broadcast", { event: "reaction" }, ({ payload }) => {
         spawnFloatingEmoji(payload.emoji);
       });
 
-      channel.on("broadcast", { event: "media_load" }, ({ payload }) => {
-        loadMediaLocally(payload.url, payload.time || 0, payload.playing || false);
-        appendSystemMessage(`${payload.sender} loaded a new video`);
-      });
-
-      channel.on("broadcast", { event: "playback_sync" }, ({ payload }) => {
-        applyRemotePlayback(payload.action, payload.time, payload.sender);
-      });
-
-      channel.on("broadcast", { event: "request_state" }, ({ payload }) => {
-        if (currentMediaUrl) {
-          const state = getCurrentPlayerState();
-          channel.send({
-            type: "broadcast",
-            event: "media_load",
-            payload: { sender: userName, url: currentMediaUrl, time: state.time, playing: state.playing }
-          });
-        }
-        // If our camera is already on, offer our stream to the newly joined member
-        if (localStream && payload?.from) {
-          createOfferForPeer(payload.from);
-        }
+      channel.on("broadcast", { event: "sfx" }, ({ payload }) => {
+        playSynthSfx(payload.type);
+        appendSystemMessage(`${payload.sender} triggered [${payload.type.toUpperCase()}]`);
       });
 
       channel.subscribe(async (status) => {
         if (status === "SUBSCRIBED") {
-          await channel.track({ name: userName, joined_at: Date.now() });
-          appendSystemMessage(`Joined #${roomId}`);
+          await channel.track({ name: userName, isHost, joined_at: Date.now() });
+          appendSystemMessage(`Connected to #${roomId}`);
           channel.send({
             type: "broadcast",
             event: "request_state",
@@ -756,225 +1277,54 @@
     }
 
     // ==========================================
-    // WEBRTC CAMERA & MIC LOGIC
+    // HOST STAGE MODES (VIDEO / SCREEN / BROWSER)
     // ==========================================
-    const toggleCamBtn = document.getElementById("toggle-cam-btn");
-    const toggleMicBtn = document.getElementById("toggle-mic-btn");
-
-    toggleCamBtn.addEventListener("click", async () => {
-      if (!localStream) {
-        try {
-          localStream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } },
-            audio: true
-          });
-
-          addOrUpdateVideoTile("local", localStream, `${userName} (You)`, true);
-          toggleCamBtn.textContent = "Turn Off Camera";
-          toggleCamBtn.classList.add("btn-active-cam");
-          toggleMicBtn.classList.remove("hidden");
-          micMuted = false;
-          toggleMicBtn.textContent = "Mute Mic";
-          toggleMicBtn.classList.remove("btn-muted");
-
-          // Connect to everyone currently in the room
-          const presenceIds = Object.keys(channel.presenceState()).filter((id) => id !== clientId);
-          for (const peerId of presenceIds) {
-            await createOfferForPeer(peerId);
-          }
-
-          channel.send({
-            type: "broadcast",
-            event: "rtc_signal",
-            payload: { type: "cam_ready", from: clientId, senderName: userName }
-          });
-        } catch (err) {
-          showToast("Camera/Mic permission denied or unavailable");
-        }
-      } else {
-        stopLocalCamera();
-      }
-    });
-
-    toggleMicBtn.addEventListener("click", () => {
-      if (!localStream) return;
-      micMuted = !micMuted;
-      localStream.getAudioTracks().forEach((t) => (t.enabled = !micMuted));
-      toggleMicBtn.textContent = micMuted ? "Unmute Mic" : "Mute Mic";
-      toggleMicBtn.classList.toggle("btn-muted", micMuted);
-    });
-
-    function stopLocalCamera() {
-      if (localStream) {
-        localStream.getTracks().forEach((t) => t.stop());
-        localStream = null;
-      }
-      removeVideoTile("local");
-      toggleCamBtn.textContent = "Turn On Camera";
-      toggleCamBtn.classList.remove("btn-active-cam");
-      toggleMicBtn.classList.add("hidden");
-
-      for (const peerId of Object.keys(peers)) {
-        closePeer(peerId);
-      }
-
-      if (channel) {
-        channel.send({
-          type: "broadcast",
-          event: "rtc_signal",
-          payload: { type: "cam_stopped", from: clientId }
-        });
-      }
-    }
-
-    function getOrCreatePeer(peerId) {
-      if (peers[peerId]) return peers[peerId];
-
-      const pc = new RTCPeerConnection(RTC_CONFIG);
-      peers[peerId] = pc;
-
-      if (localStream) {
-        localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
-      }
-
-      pc.onicecandidate = (event) => {
-        if (event.candidate && channel) {
-          channel.send({
-            type: "broadcast",
-            event: "rtc_signal",
-            payload: {
-              type: "ice",
-              from: clientId,
-              to: peerId,
-              candidate: event.candidate
-            }
-          });
-        }
-      };
-
-      pc.ontrack = (event) => {
-        const remoteStream = event.streams[0];
-        if (remoteStream) {
-          addOrUpdateVideoTile(peerId, remoteStream, peerNames[peerId] || "Friend", false);
-        }
-      };
-
-      pc.onconnectionstatechange = () => {
-        if (["disconnected", "failed", "closed"].includes(pc.connectionState)) {
-          removeVideoTile(peerId);
-        }
-      };
-
-      return pc;
-    }
-
-    async function createOfferForPeer(peerId) {
-      // Recreate peer cleanly if tracks changed
-      if (peers[peerId]) closePeer(peerId);
-      const pc = getOrCreatePeer(peerId);
-      const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
-      await pc.setLocalDescription(offer);
-
-      channel.send({
-        type: "broadcast",
-        event: "rtc_signal",
-        payload: {
-          type: "offer",
-          from: clientId,
-          to: peerId,
-          senderName: userName,
-          sdp: pc.localDescription
-        }
+    window.switchHostMode = (mode) => {
+      if (!isHost) return;
+      stageMode = mode;
+      document.querySelectorAll(".mode-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.mode === mode);
       });
+      document.getElementById("video-form").classList.toggle("hidden", mode !== "video");
+      document.getElementById("screen-controls").classList.toggle("hidden", mode !== "screen");
+      document.getElementById("browser-form").classList.toggle("hidden", mode !== "browser");
+    };
+
+    function activateStageViewport(mode) {
+      stageEmpty.classList.add("hidden");
+      ytContainer.classList.add("hidden");
+      html5Player.classList.add("hidden");
+      screenPlayer.classList.add("hidden");
+      cobrowseFrame.classList.add("hidden");
+
+      if (mode === "empty") stageEmpty.classList.remove("hidden");
+      else if (mode === "youtube") ytContainer.classList.remove("hidden");
+      else if (mode === "html5") html5Player.classList.remove("hidden");
+      else if (mode === "screen") screenPlayer.classList.remove("hidden");
+      else if (mode === "browser") cobrowseFrame.classList.remove("hidden");
     }
 
-    async function handleOffer(peerId, sdp) {
-      if (peers[peerId]) closePeer(peerId);
-      const pc = getOrCreatePeer(peerId);
-      await pc.setRemoteDescription(new RTCSessionDescription(sdp));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-
-      channel.send({
-        type: "broadcast",
-        event: "rtc_signal",
-        payload: {
-          type: "answer",
-          from: clientId,
-          to: peerId,
-          senderName: userName,
-          sdp: pc.localDescription
-        }
-      });
-    }
-
-    function closePeer(peerId) {
-      if (peers[peerId]) {
-        peers[peerId].close();
-        delete peers[peerId];
-      }
-      removeVideoTile(peerId);
-    }
-
-    function addOrUpdateVideoTile(id, stream, label, isLocal) {
-      const grid = document.getElementById("cam-grid");
-      document.getElementById("cam-empty").classList.add("hidden");
-
-      let tile = document.getElementById(`cam-tile-${id}`);
-      if (!tile) {
-        tile = document.createElement("div");
-        tile.id = `cam-tile-${id}`;
-        tile.className = `cam-tile ${isLocal ? "local" : ""}`;
-        tile.innerHTML = `
-          <video autoplay playsinline ${isLocal ? "muted" : ""}></video>
-          <span class="cam-label">${escapeHtml(label)}</span>
-        `;
-        grid.appendChild(tile);
-      }
-      const videoEl = tile.querySelector("video");
-      if (videoEl.srcObject !== stream) {
-        videoEl.srcObject = stream;
-      }
-    }
-
-    function removeVideoTile(id) {
-      const tile = document.getElementById(`cam-tile-${id}`);
-      if (tile) tile.remove();
-      const grid = document.getElementById("cam-grid");
-      const remaining = grid.querySelectorAll(".cam-tile").length;
-      if (remaining === 0) {
-        document.getElementById("cam-empty").classList.remove("hidden");
-      }
-    }
-
-    // ==========================================
-    // VIDEO SYNC, CHAT & REACTIONS
-    // ==========================================
-    document.getElementById("media-form").addEventListener("submit", (e) => {
+    // 1. Host Loads Video URL
+    document.getElementById("video-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const url = document.getElementById("media-url-input").value.trim();
+      if (!isHost) return;
+      const url = document.getElementById("video-url-input").value.trim();
       if (!url) return;
 
-      loadMediaLocally(url, 0, true);
-      appendSystemMessage(`You loaded a new video`);
-      channel.send({
-        type: "broadcast",
-        event: "media_load",
-        payload: { sender: userName, url, time: 0, playing: true }
-      });
+      stopHostScreenShare();
+      stageMode = "video";
+      loadVideoLocally(url, 0, true);
+      broadcastHostStage("video", url, 0, true);
+      appendSystemMessage(`Host loaded video`);
     });
 
-    function loadMediaLocally(url, startTime = 0, autoPlay = true) {
+    function loadVideoLocally(url, startTime = 0, autoPlay = true) {
       currentMediaUrl = url;
-      document.getElementById("media-url-input").value = url;
-      placeholderEl.classList.add("hidden");
-
       const ytId = extractYouTubeId(url);
+
       if (ytId) {
-        activeMode = "youtube";
+        activateStageViewport("youtube");
         html5Player.pause();
-        html5Player.classList.add("hidden");
-        ytContainer.classList.remove("hidden");
 
         if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
           suppressBroadcast = true;
@@ -984,22 +1334,25 @@
         } else if (ytReady) {
           ytPlayer = new YT.Player("yt-player", {
             videoId: ytId,
-            playerVars: { autoplay: autoPlay ? 1 : 0, start: Math.floor(startTime), rel: 0 },
+            playerVars: {
+              autoplay: autoPlay ? 1 : 0,
+              start: Math.floor(startTime),
+              controls: isHost ? 1 : 0,
+              rel: 0
+            },
             events: {
               onStateChange: (event) => {
-                if (suppressBroadcast) return;
+                if (!isHost || suppressBroadcast) return;
                 const time = ytPlayer.getCurrentTime();
-                if (event.data === YT.PlayerState.PLAYING) broadcastPlayback("play", time);
-                else if (event.data === YT.PlayerState.PAUSED) broadcastPlayback("pause", time);
+                if (event.data === YT.PlayerState.PLAYING) broadcastHostPlayback("play", time);
+                else if (event.data === YT.PlayerState.PAUSED) broadcastHostPlayback("pause", time);
               }
             }
           });
         }
       } else {
-        activeMode = "html5";
+        activateStageViewport("html5");
         if (ytPlayer && typeof ytPlayer.stopVideo === "function") ytPlayer.stopVideo();
-        ytContainer.classList.add("hidden");
-        html5Player.classList.remove("hidden");
 
         suppressBroadcast = true;
         html5Player.src = url;
@@ -1010,36 +1363,35 @@
     }
 
     html5Player.addEventListener("play", () => {
-      if (!suppressBroadcast && activeMode === "html5") broadcastPlayback("play", html5Player.currentTime);
+      if (isHost && !suppressBroadcast) broadcastHostPlayback("play", html5Player.currentTime);
     });
     html5Player.addEventListener("pause", () => {
-      if (!suppressBroadcast && activeMode === "html5") broadcastPlayback("pause", html5Player.currentTime);
+      if (isHost && !suppressBroadcast) broadcastHostPlayback("pause", html5Player.currentTime);
     });
     html5Player.addEventListener("seeked", () => {
-      if (!suppressBroadcast && activeMode === "html5") {
-        broadcastPlayback(html5Player.paused ? "pause" : "play", html5Player.currentTime);
+      if (isHost && !suppressBroadcast) {
+        broadcastHostPlayback(html5Player.paused ? "pause" : "play", html5Player.currentTime);
       }
     });
 
-    function broadcastPlayback(action, time) {
-      if (!channel) return;
-      syncStatusEl.textContent = `Synced (${action} @ ${formatSeconds(time)})`;
+    function broadcastHostPlayback(action, time) {
+      if (!isHost || !channel) return;
+      syncStatusEl.textContent = `SYNCED (${action.toUpperCase()})`;
       channel.send({
         type: "broadcast",
-        event: "playback_sync",
-        payload: { action, time, sender: userName }
+        event: "host_playback",
+        payload: { action, time }
       });
     }
 
-    function applyRemotePlayback(action, time, sender) {
+    function applyRemotePlayback(action, time) {
       suppressBroadcast = true;
-      syncStatusEl.textContent = `${sender} ${action === "play" ? "played" : "paused"} @ ${formatSeconds(time)}`;
-
-      if (activeMode === "youtube" && ytPlayer && typeof ytPlayer.seekTo === "function") {
+      syncStatusEl.textContent = `HOST ${action.toUpperCase()}`;
+      if (!ytContainer.classList.contains("hidden") && ytPlayer && typeof ytPlayer.seekTo === "function") {
         if (Math.abs(ytPlayer.getCurrentTime() - time) > 1.2) ytPlayer.seekTo(time, true);
         if (action === "play") ytPlayer.playVideo();
         else ytPlayer.pauseVideo();
-      } else if (activeMode === "html5") {
+      } else if (!html5Player.classList.contains("hidden")) {
         if (Math.abs(html5Player.currentTime - time) > 1.2) html5Player.currentTime = time;
         if (action === "play") html5Player.play().catch(() => {});
         else html5Player.pause();
@@ -1047,34 +1399,411 @@
       setTimeout(() => (suppressBroadcast = false), 600);
     }
 
-    function getCurrentPlayerState() {
-      if (activeMode === "youtube" && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+    function getCurrentVideoState() {
+      if (!ytContainer.classList.contains("hidden") && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
         return { time: ytPlayer.getCurrentTime() || 0, playing: ytPlayer.getPlayerState() === YT.PlayerState.PLAYING };
       }
-      if (activeMode === "html5") {
+      if (!html5Player.classList.contains("hidden")) {
         return { time: html5Player.currentTime || 0, playing: !html5Player.paused };
       }
       return { time: 0, playing: false };
     }
 
-    document.getElementById("sync-now-btn").addEventListener("click", () => {
-      if (!currentMediaUrl || !channel) return showToast("Load a video first");
-      const state = getCurrentPlayerState();
-      channel.send({
-        type: "broadcast",
-        event: "media_load",
-        payload: { sender: userName, url: currentMediaUrl, time: state.time, playing: state.playing }
-      });
-      showToast(`Synced everyone to ${formatSeconds(state.time)}`);
+    // 2. Host Co-Browse Portal
+    document.getElementById("browser-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!isHost) return;
+      let url = document.getElementById("browser-url-input").value.trim();
+      if (!url) return;
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+      stopHostScreenShare();
+      stageMode = "browser";
+      currentMediaUrl = url;
+      loadBrowserLocally(url);
+      broadcastHostStage("browser", url, 0, false);
+      appendSystemMessage(`Host opened browser: ${url}`);
     });
 
+    function loadBrowserLocally(url) {
+      currentMediaUrl = url;
+      html5Player.pause();
+      if (ytPlayer && typeof ytPlayer.stopVideo === "function") ytPlayer.stopVideo();
+      activateStageViewport("browser");
+      cobrowseFrame.src = url;
+
+      const extBtn = document.getElementById("guest-external-link");
+      extBtn.href = url;
+      extBtn.classList.remove("hidden");
+    }
+
+    // 3. Host Screen Share (WebRTC Broadcast to All Guests)
+    const startScreenBtn = document.getElementById("start-screen-btn");
+    const stopScreenBtn = document.getElementById("stop-screen-btn");
+
+    startScreenBtn.addEventListener("click", async () => {
+      if (!isHost) return;
+      try {
+        localScreenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: { ideal: 30 } },
+          audio: true
+        });
+
+        stageMode = "screen";
+        html5Player.pause();
+        if (ytPlayer && typeof ytPlayer.stopVideo === "function") ytPlayer.stopVideo();
+        activateStageViewport("screen");
+        screenPlayer.srcObject = localScreenStream;
+        screenPlayer.muted = true; // Prevent host echo
+
+        startScreenBtn.classList.add("hidden");
+        stopScreenBtn.classList.remove("hidden");
+        syncStatusEl.textContent = "SHARING SCREEN";
+
+        localScreenStream.getVideoTracks()[0].onended = () => stopHostScreenShare();
+
+        // Stream screen to all connected guests
+        const guestIds = Object.keys(channel.presenceState()).filter((id) => id !== clientId);
+        for (const guestId of guestIds) {
+          await createScreenOfferForGuest(guestId);
+        }
+        appendSystemMessage("Host started live screen share");
+      } catch {
+        showToast("Screen share cancelled");
+      }
+    });
+
+    stopScreenBtn.addEventListener("click", () => stopHostScreenShare());
+
+    function stopHostScreenShare() {
+      if (localScreenStream) {
+        localScreenStream.getTracks().forEach((t) => t.stop());
+        localScreenStream = null;
+      }
+      for (const id of Object.keys(screenPeers)) closeScreenPeer(id);
+      startScreenBtn.classList.remove("hidden");
+      stopScreenBtn.classList.add("hidden");
+
+      if (stageMode === "screen") {
+        activateStageViewport("empty");
+        syncStatusEl.textContent = "IDLE";
+        broadcastHostStage("screen_stopped", "", 0, false);
+      }
+    }
+
+    async function createScreenOfferForGuest(guestId) {
+      if (!localScreenStream) return;
+      if (screenPeers[guestId]) closeScreenPeer(guestId);
+
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      screenPeers[guestId] = pc;
+      localScreenStream.getTracks().forEach((track) => pc.addTrack(track, localScreenStream));
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate && channel) {
+          channel.send({
+            type: "broadcast",
+            event: "rtc_screen",
+            payload: { type: "ice", from: clientId, to: guestId, candidate: e.candidate }
+          });
+        }
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      channel.send({
+        type: "broadcast",
+        event: "rtc_screen",
+        payload: { type: "offer", from: clientId, to: guestId, sdp: pc.localDescription }
+      });
+    }
+
+    async function handleScreenOfferAsGuest(hostId, sdp) {
+      if (screenPeers["host"]) closeScreenPeer("host");
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      screenPeers["host"] = pc;
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate && channel) {
+          channel.send({
+            type: "broadcast",
+            event: "rtc_screen",
+            payload: { type: "ice", from: clientId, to: hostId, candidate: e.candidate }
+          });
+        }
+      };
+
+      pc.ontrack = (e) => {
+        if (e.streams[0]) {
+          activateStageViewport("screen");
+          screenPlayer.srcObject = e.streams[0];
+          screenPlayer.muted = false;
+          syncStatusEl.textContent = "HOST SCREEN LIVE";
+        }
+      };
+
+      await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      channel.send({
+        type: "broadcast",
+        event: "rtc_screen",
+        payload: { type: "answer", from: clientId, to: hostId, sdp: pc.localDescription }
+      });
+    }
+
+    function closeScreenPeer(id) {
+      if (screenPeers[id]) {
+        screenPeers[id].close();
+        delete screenPeers[id];
+      }
+    }
+
+    function broadcastHostStage(mode, url, time, playing) {
+      if (!isHost || !channel) return;
+      channel.send({
+        type: "broadcast",
+        event: "host_stage_update",
+        payload: { mode, url, time, playing, guestChatEnabled }
+      });
+    }
+
+    // Host Force Sync & Guest Chat Toggle
+    document.getElementById("force-sync-btn").addEventListener("click", () => {
+      if (!isHost) return;
+      const state = getCurrentVideoState();
+      broadcastHostStage(stageMode, currentMediaUrl, state.time, state.playing);
+      showToast("All guests synced to Host");
+    });
+
+    document.getElementById("toggle-guest-chat-btn").addEventListener("click", (e) => {
+      if (!isHost) return;
+      guestChatEnabled = !guestChatEnabled;
+      e.target.textContent = `GUEST CHAT: ${guestChatEnabled ? "ON" : "OFF"}`;
+      broadcastHostStage(stageMode, currentMediaUrl, 0, false);
+    });
+
+    // ==========================================
+    // PARTY CAMERAS (RIGHT SIDEBAR)
+    // ==========================================
+    const toggleCamBtn = document.getElementById("toggle-cam-btn");
+    const toggleMicBtn = document.getElementById("toggle-mic-btn");
+
+    toggleCamBtn.addEventListener("click", async () => {
+      if (!localCamStream) {
+        try {
+          localCamStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 24 } },
+            audio: true
+          });
+
+          addCamTile("local", localCamStream, `${userName} (YOU)`, true);
+          toggleCamBtn.textContent = "CAM ON";
+          toggleCamBtn.classList.add("btn-green");
+          toggleMicBtn.classList.remove("hidden");
+          micMuted = false;
+
+          const peerIds = Object.keys(channel.presenceState()).filter((id) => id !== clientId);
+          for (const id of peerIds) await createCamOfferForPeer(id);
+
+          channel.send({
+            type: "broadcast",
+            event: "rtc_cam",
+            payload: { type: "cam_ready", from: clientId, senderName: userName }
+          });
+        } catch {
+          showToast("Camera permission blocked");
+        }
+      } else {
+        stopLocalCam();
+      }
+    });
+
+    toggleMicBtn.addEventListener("click", () => {
+      if (!localCamStream) return;
+      micMuted = !micMuted;
+      localCamStream.getAudioTracks().forEach((t) => (t.enabled = !micMuted));
+      toggleMicBtn.textContent = micMuted ? "MIC MUTED" : "MIC ON";
+      toggleMicBtn.classList.toggle("btn-danger", micMuted);
+    });
+
+    function stopLocalCam() {
+      if (localCamStream) {
+        localCamStream.getTracks().forEach((t) => t.stop());
+        localCamStream = null;
+      }
+      removeCamTile("local");
+      toggleCamBtn.textContent = "CAM OFF";
+      toggleCamBtn.classList.remove("btn-green");
+      toggleMicBtn.classList.add("hidden");
+      for (const id of Object.keys(camPeers)) closeCamPeer(id);
+      if (channel) {
+        channel.send({ type: "broadcast", event: "rtc_cam", payload: { type: "cam_stopped", from: clientId } });
+      }
+    }
+
+    async function createCamOfferForPeer(peerId) {
+      if (camPeers[peerId]) closeCamPeer(peerId);
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      camPeers[peerId] = pc;
+
+      if (localCamStream) {
+        localCamStream.getTracks().forEach((t) => pc.addTrack(t, localCamStream));
+      }
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate && channel) {
+          channel.send({
+            type: "broadcast",
+            event: "rtc_cam",
+            payload: { type: "ice", from: clientId, to: peerId, candidate: e.candidate }
+          });
+        }
+      };
+
+      pc.ontrack = (e) => {
+        if (e.streams[0]) addCamTile(peerId, e.streams[0], peerNames[peerId] || "FRIEND", false);
+      };
+
+      const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
+      await pc.setLocalDescription(offer);
+      channel.send({
+        type: "broadcast",
+        event: "rtc_cam",
+        payload: { type: "offer", from: clientId, to: peerId, senderName: userName, sdp: pc.localDescription }
+      });
+    }
+
+    async function handleCamOffer(peerId, sdp) {
+      if (camPeers[peerId]) closeCamPeer(peerId);
+      const pc = new RTCPeerConnection(RTC_CONFIG);
+      camPeers[peerId] = pc;
+
+      if (localCamStream) {
+        localCamStream.getTracks().forEach((t) => pc.addTrack(t, localCamStream));
+      }
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate && channel) {
+          channel.send({
+            type: "broadcast",
+            event: "rtc_cam",
+            payload: { type: "ice", from: clientId, to: peerId, candidate: e.candidate }
+          });
+        }
+      };
+
+      pc.ontrack = (e) => {
+        if (e.streams[0]) addCamTile(peerId, e.streams[0], peerNames[peerId] || "FRIEND", false);
+      };
+
+      await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      channel.send({
+        type: "broadcast",
+        event: "rtc_cam",
+        payload: { type: "answer", from: clientId, to: peerId, senderName: userName, sdp: pc.localDescription }
+      });
+    }
+
+    function closeCamPeer(peerId) {
+      if (camPeers[peerId]) {
+        camPeers[peerId].close();
+        delete camPeers[peerId];
+      }
+      removeCamTile(peerId);
+    }
+
+    function addCamTile(id, stream, label, isLocal) {
+      const grid = document.getElementById("cam-grid");
+      document.getElementById("cam-empty").classList.add("hidden");
+
+      let tile = document.getElementById(`cam-${id}`);
+      if (!tile) {
+        tile = document.createElement("div");
+        tile.id = `cam-${id}`;
+        tile.className = `cam-tile ${isLocal ? "local" : ""}`;
+        tile.innerHTML = `<video autoplay playsinline ${isLocal ? "muted" : ""}></video><span class="cam-name-tag">${escapeHtml(label)}</span>`;
+        grid.appendChild(tile);
+      }
+      const v = tile.querySelector("video");
+      if (v.srcObject !== stream) v.srcObject = stream;
+    }
+
+    function removeCamTile(id) {
+      const el = document.getElementById(`cam-${id}`);
+      if (el) el.remove();
+      const grid = document.getElementById("cam-grid");
+      if (grid.querySelectorAll(".cam-tile").length === 0) {
+        document.getElementById("cam-empty").classList.remove("hidden");
+      }
+    }
+
+    // ==========================================
+    // FUN PARTY STOPS (WEB AUDIO SFX + RANDOMIZER)
+    // ==========================================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSynthSfx(type) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === "horn") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(465, now + 0.35);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } else if (type === "boom") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.6);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        osc.start(now);
+        osc.stop(now + 0.65);
+      } else {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1320, now + 0.08);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      }
+    }
+
+    window.triggerSfx = (type) => {
+      playSynthSfx(type);
+      document.getElementById("sfx-status").textContent = type.toUpperCase();
+      if (channel) {
+        channel.send({ type: "broadcast", event: "sfx", payload: { type, sender: userName } });
+      }
+    };
+
+    window.rollPartyPick = () => {
+      if (!channel) return;
+      const names = Object.values(channel.presenceState()).flat().map((u) => u.name);
+      if (names.length === 0) return;
+      const chosen = names[Math.floor(Math.random() * names.length)];
+      const msg = `🎲 Random Party Pick: ${chosen}!`;
+      appendSystemMessage(msg);
+      channel.send({ type: "broadcast", event: "chat", payload: { sender: "PARTY BOT", text: msg, isHost: false } });
+    };
+
+    // Emoji Reactions
     document.querySelectorAll(".emoji-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const emoji = btn.dataset.emoji;
         spawnFloatingEmoji(emoji);
-        if (channel) {
-          channel.send({ type: "broadcast", event: "reaction", payload: { emoji, sender: userName } });
-        }
+        if (channel) channel.send({ type: "broadcast", event: "reaction", payload: { emoji } });
       });
     });
 
@@ -1083,27 +1812,30 @@
       const el = document.createElement("div");
       el.className = "floating-emoji";
       el.textContent = emoji;
-      el.style.left = `${15 + Math.random() * 70}%`;
+      el.style.left = `${12 + Math.random() * 76}%`;
       layer.appendChild(el);
-      setTimeout(() => el.remove(), 2400);
+      setTimeout(() => el.remove(), 2300);
     }
 
+    // Live Chat
     document.getElementById("chat-form").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!isHost && !guestChatEnabled) return;
       const input = document.getElementById("chat-input");
       const text = input.value.trim();
       if (!text || !channel) return;
 
-      appendChatMessage(userName, text, true);
-      channel.send({ type: "broadcast", event: "chat", payload: { sender: userName, text } });
+      appendChatMessage(userName, text, true, isHost);
+      channel.send({ type: "broadcast", event: "chat", payload: { sender: userName, text, isHost } });
       input.value = "";
     });
 
-    function appendChatMessage(sender, text, isSelf) {
+    function appendChatMessage(sender, text, isSelf, senderIsHost) {
       const box = document.getElementById("chat-messages");
       const div = document.createElement("div");
       div.className = `msg ${isSelf ? "self" : ""}`;
-      div.innerHTML = `<div class="msg-meta">${escapeHtml(isSelf ? "You" : sender)}</div><div>${escapeHtml(text)}</div>`;
+      const tag = senderIsHost ? " [HOST]" : "";
+      div.innerHTML = `<div class="msg-meta">${escapeHtml(isSelf ? "YOU" : sender.toUpperCase())}${tag}</div><div>${escapeHtml(text)}</div>`;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
     }
@@ -1117,23 +1849,19 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    document.getElementById("copy-invite-btn").addEventListener("click", async () => {
-      await navigator.clipboard.writeText(window.location.href);
-      showToast("Invite link copied!");
+    // Top Bar Actions
+    document.getElementById("copy-guest-link-btn").addEventListener("click", async () => {
+      const guestUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomId)}`;
+      await navigator.clipboard.writeText(guestUrl);
+      showToast("Guest Invite Link Copied!");
     });
 
     document.getElementById("leave-btn").addEventListener("click", async () => {
-      stopLocalCamera();
+      stopLocalCam();
+      stopHostScreenShare();
       if (channel) await sb.removeChannel(channel);
       window.location.href = window.location.pathname;
     });
-
-    function formatSeconds(sec) {
-      const s = Math.floor(sec || 0);
-      const mins = Math.floor(s / 60);
-      const rem = s % 60;
-      return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
-    }
 
     function escapeHtml(str) {
       return str.replace(/[&<>"']/g, (m) => ({
