@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sync — Watch Together</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-base: #05070c;
+      --glass-bg: rgba(255, 255, 255, 0.055);
+      --glass-hover: rgba(255, 255, 255, 0.1);
+      --glass-strong: rgba(14, 18, 28, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
+      --text: #f8fafc;
+      --muted: rgba(248, 250, 252, 0.56);
+      --accent: #ffffff;
+      --accent-text: #05070c;
+      --glow-1: rgba(56, 189, 248, 0.24);
+      --glow-2: rgba(168, 85, 247, 0.22);
+      --online: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 14%, var(--glow-1), transparent 44%),
+        radial-gradient(circle at 86% 18%, var(--glow-2), transparent 46%),
+        radial-gradient(circle at 50% 92%, rgba(99, 102, 241, 0.16), transparent 50%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font: inherit;
+      outline: none;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Join Lobby Modal */
+    .lobby-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lobby-card {
+      width: 100%;
+      max-width: 410px;
+      border-radius: 26px;
+      padding: 32px;
+    }
+
+    .lobby-card h1 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .lobby-card p {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin-bottom: 24px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-size: 0.9rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus {
+      border-color: var(--glass-highlight);
+    }
+
+    .btn {
+      background: var(--glass-bg);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      padding: 9px 15px;
+      border-radius: 13px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+      backdrop-filter: blur(12px);
+    }
+
+    .btn:hover {
+      background: var(--glass-hover);
+      border-color: var(--glass-highlight);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary:hover {
+      background: #e2e8f0;
+      border-color: #e2e8f0;
+    }
+
+    /* App Layout */
+    .app-shell {
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 20px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      border-radius: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--online);
+      box-shadow: 0 0 10px var(--online);
+    }
+
+    .room-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 16px;
+      flex: 1;
+      min-height: 620px;
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Media URL Bar */
+    .media-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 18px;
+    }
+
+    .media-bar .input {
+      padding: 9px 13px;
+      font-size: 0.86rem;
+    }
+
+    /* Player Frame */
+    .player-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #yt-player, #html5-player {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .player-placeholder {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      font-size: 0.9rem;
+    }
+
+    /* Floating Reaction Layer */
+    #reaction-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .floating-emoji {
+      position: absolute;
+      bottom: 18px;
+      font-size: 2rem;
+      animation: floatUp 2.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      15% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+      100% { transform: translateY(-260px) scale(1); opacity: 0; }
+    }
+
+    /* Control & Reaction Dock */
+    .dock {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 18px;
+    }
+
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .emoji-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      border-radius: 11px;
+      padding: 6px 10px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .emoji-btn:hover {
+      transform: scale(1.15);
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Right Sidebar: Presence + Chat */
+    .sidebar {
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      max-height: 760px;
+    }
+
+    .presence-bar {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .presence-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .members-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.78rem;
+    }
+
+    .member-chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--online);
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .msg.self {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+      align-self: flex-end;
+      max-width: 88%;
+    }
+
+    .msg.system {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .msg-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 500;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      border-top: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .chat-form .input {
+      padding: 9px 12px;
+      font-size: 0.86rem;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(255, 255, 255, 0.92);
+      color: #05070c;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        height: 420px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOBBY VIEW -->
+  <div id="lobby-view" class="lobby-wrap">
+    <form id="join-form" class="lobby-card glass">
+      <h1>sync.sushantsingh.com.np</h1>
+      <p>Real-time watch room & live chat powered by Supabase Realtime.</p>
+      <div class="field">
+        <label>Your Display Name</label>
+        <input type="text" id="display-name" class="input" placeholder="e.g. Sushant" required maxlength="24" />
+      </div>
+      <div class="field">
+        <label>Room Code</label>
+        <input type="text" id="room-code" class="input" placeholder="e.g. late-night" required maxlength="32" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">Enter Room</button>
+    </form>
+  </div>
+
+  <!-- ROOM VIEW -->
+  <div id="room-view" class="app-shell hidden">
+    <header class="glass">
+      <div class="brand">
+        <span class="live-dot"></span>
+        <span>sync.sushantsingh.com.np</span>
+        <span class="room-pill" id="room-badge">#room</span>
+      </div>
+      <div class="header-actions">
+        <button id="copy-invite-btn" class="btn">Copy Invite Link</button>
+        <button id="leave-btn" class="btn">Leave</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- LEFT: VIDEO & SYNC CONTROLS -->
+      <div class="stage-col">
+        <form id="media-form" class="media-bar glass">
+          <input
+            type="url"
+            id="media-url-input"
+            class="input"
+            placeholder="Paste YouTube link or direct .mp4 / .webm / .mp3 URL..."
+            required
+          />
+          <button type="submit" class="btn btn-primary">Load for All</button>
+        </form>
+
+        <div class="player-card glass">
+          <div id="reaction-layer"></div>
+          <div id="player-placeholder" class="player-placeholder">
+            Paste a YouTube video link or a public R2 media URL above to start watching together.
+          </div>
+          <div id="yt-player" class="hidden"></div>
+          <video id="html5-player" class="hidden" controls playsinline></video>
+        </div>
+
+        <div class="dock glass">
+          <div class="dock-group">
+            <button id="sync-now-btn" class="btn btn-primary">Sync Everyone to Me</button>
+            <span id="sync-status" style="font-size:0.8rem; color:var(--muted);">Ready</span>
+          </div>
+          <div class="dock-group">
+            <button class="emoji-btn" data-emoji="🔥">🔥</button>
+            <button class="emoji-btn" data-emoji="😂">😂</button>
+            <button class="emoji-btn" data-emoji="🤯">🤯</button>
+            <button class="emoji-btn" data-emoji="❤️">❤️</button>
+            <button class="emoji-btn" data-emoji="👏">👏</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: LIVE PRESENCE & CHAT -->
+      <aside class="sidebar glass">
+        <div class="presence-bar">
+          <div class="presence-title">Watching Now (<span id="member-count">1</span>)</div>
+          <div class="members-list" id="members-list"></div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages"></div>
+
+        <form id="chat-form" class="chat-form">
+          <input type="text" id="chat-input" class="input" placeholder="Send a message..." autocomplete="off" maxlength="400" />
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- YouTube IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
+    const SUPABASE_URL = "https://kxiwroepnvujarymqcyy.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_EiRpL_PHDWfFMvRlexpy_w_e6MhdR5_";
+    // ==========================================
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const clientId = crypto.randomUUID();
+    let userName = localStorage.getItem("sync_name") || "";
+    let roomId = "";
+    let channel = null;
+
+    // Player state
+    let activeMode = null; // "youtube" | "html5"
+    let currentMediaUrl = "";
+    let ytPlayer = null;
+    let ytReady = false;
+    let suppressBroadcast = false;
+
+    const html5Player = document.getElementById("html5-player");
+    const ytContainer = document.getElementById("yt-player");
+    const placeholderEl = document.getElementById("player-placeholder");
+    const syncStatusEl = document.getElementById("sync-status");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // Pre-fill room from ?room=<code> and saved name
+    const params = new URLSearchParams(window.location.search);
+    document.getElementById("display-name").value = userName;
+    document.getElementById("room-code").value =
+      params.get("room") || Math.random().toString(36).substring(2, 7);
+
+    // YouTube API Ready Hook
+    window.onYouTubeIframeAPIReady = () => {
+      ytReady = true;
+    };
+
+    function extractYouTubeId(url) {
+      try {
+        const u = new URL(url);
+        if (u.hostname.includes("youtu.be")) return u.pathname.slice(1);
+        if (u.searchParams.get("v")) return u.searchParams.get("v");
+        if (u.pathname.startsWith("/shorts/")) return u.pathname.split("/")[2];
+        if (u.pathname.startsWith("/embed/")) return u.pathname.split("/")[2];
+      } catch {}
+      return null;
+    }
+
+    // Join Room
+    document.getElementById("join-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      userName = document.getElementById("display-name").value.trim();
+      roomId = document.getElementById("room-code").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-");
+      if (!userName || !roomId) return;
+
+      localStorage.setItem("sync_name", userName);
+      const newUrl = `${window.location.pathname}?room=${encodeURIComponent(roomId)}`;
+      window.history.replaceState({}, "", newUrl);
+
+      document.getElementById("room-badge").textContent = `#${roomId}`;
+      document.getElementById("lobby-view").classList.add("hidden");
+      document.getElementById("room-view").classList.remove("hidden");
+
+      connectRealtimeRoom();
+    });
+
+    function connectRealtimeRoom() {
+      channel = sb.channel(`watch-room:${roomId}`, {
+        config: {
+          broadcast: { self: false },
+          presence: { key: clientId }
+        }
+      });
+
+      // 1. Presence: Online Members
+      channel.on("presence", { event: "sync" }, () => {
+        const state = channel.presenceState();
+        const membersEl = document.getElementById("members-list");
+        const users = Object.values(state).flat();
+        document.getElementById("member-count").textContent = users.length;
+
+        membersEl.innerHTML = users
+          .map((u) => `<span class="member-chip">${escapeHtml(u.name)}</span>`)
+          .join("");
+      });
+
+      // 2. Broadcast: Chat Messages
+      channel.on("broadcast", { event: "chat" }, ({ payload }) => {
+        appendChatMessage(payload.sender, payload.text, false);
+      });
+
+      // 3. Broadcast: Floating Emoji Reactions
+      channel.on("broadcast", { event: "reaction" }, ({ payload }) => {
+        spawnFloatingEmoji(payload.emoji);
+      });
+
+      // 4. Broadcast: Media Load & Playback Sync
+      channel.on("broadcast", { event: "media_load" }, ({ payload }) => {
+        loadMediaLocally(payload.url, payload.time || 0, payload.playing || false);
+        appendSystemMessage(`${payload.sender} loaded a new video`);
+      });
+
+      channel.on("broadcast", { event: "playback_sync" }, ({ payload }) => {
+        applyRemotePlayback(payload.action, payload.time, payload.sender);
+      });
+
+      // 5. Auto-sync newly joined members if we currently have media loaded
+      channel.on("broadcast", { event: "request_state" }, () => {
+        if (!currentMediaUrl) return;
+        const state = getCurrentPlayerState();
+        channel.send({
+          type: "broadcast",
+          event: "media_load",
+          payload: {
+            sender: userName,
+            url: currentMediaUrl,
+            time: state.time,
+            playing: state.playing
+          }
+        });
+      });
+
+      channel.subscribe(async (status) => {
+        if (status === "SUBSCRIBED") {
+          await channel.track({ name: userName, joined_at: Date.now() });
+          appendSystemMessage(`Joined #${roomId}`);
+          // Ask room if a video is already playing
+          channel.send({
+            type: "broadcast",
+            event: "request_state",
+            payload: { from: clientId }
+          });
+        }
+      });
+    }
+
+    // Load Media URL
+    document.getElementById("media-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const url = document.getElementById("media-url-input").value.trim();
+      if (!url) return;
+
+      loadMediaLocally(url, 0, true);
+      appendSystemMessage(`You loaded a new video`);
+
+      channel.send({
+        type: "broadcast",
+        event: "media_load",
+        payload: { sender: userName, url, time: 0, playing: true }
+      });
+    });
+
+    function loadMediaLocally(url, startTime = 0, autoPlay = true) {
+      currentMediaUrl = url;
+      document.getElementById("media-url-input").value = url;
+      placeholderEl.classList.add("hidden");
+
+      const ytId = extractYouTubeId(url);
+
+      if (ytId) {
+        activeMode = "youtube";
+        html5Player.pause();
+        html5Player.classList.add("hidden");
+        ytContainer.classList.remove("hidden");
+
+        if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+          suppressBroadcast = true;
+          ytPlayer.loadVideoById({ videoId: ytId, startSeconds: startTime });
+          if (!autoPlay) ytPlayer.pauseVideo();
+          setTimeout(() => (suppressBroadcast = false), 700);
+        } else if (ytReady) {
+          ytPlayer = new YT.Player("yt-player", {
+            videoId: ytId,
+            playerVars: { autoplay: autoPlay ? 1 : 0, start: Math.floor(startTime), rel: 0 },
+            events: {
+              onStateChange: (event) => {
+                if (suppressBroadcast) return;
+                const time = ytPlayer.getCurrentTime();
+                if (event.data === YT.PlayerState.PLAYING) {
+                  broadcastPlayback("play", time);
+                } else if (event.data === YT.PlayerState.PAUSED) {
+                  broadcastPlayback("pause", time);
+                }
+              }
+            }
+          });
+        }
+      } else {
+        activeMode = "html5";
+        if (ytPlayer && typeof ytPlayer.stopVideo === "function") ytPlayer.stopVideo();
+        ytContainer.classList.add("hidden");
+        html5Player.classList.remove("hidden");
+
+        suppressBroadcast = true;
+        html5Player.src = url;
+        html5Player.currentTime = startTime;
+        if (autoPlay) html5Player.play().catch(() => {});
+        setTimeout(() => (suppressBroadcast = false), 500);
+      }
+    }
+
+    // HTML5 Video Event Listeners
+    html5Player.addEventListener("play", () => {
+      if (!suppressBroadcast && activeMode === "html5") {
+        broadcastPlayback("play", html5Player.currentTime);
+      }
+    });
+
+    html5Player.addEventListener("pause", () => {
+      if (!suppressBroadcast && activeMode === "html5") {
+        broadcastPlayback("pause", html5Player.currentTime);
+      }
+    });
+
+    html5Player.addEventListener("seeked", () => {
+      if (!suppressBroadcast && activeMode === "html5") {
+        broadcastPlayback(html5Player.paused ? "pause" : "play", html5Player.currentTime);
+      }
+    });
+
+    function broadcastPlayback(action, time) {
+      if (!channel) return;
+      syncStatusEl.textContent = `Synced (${action} @ ${formatSeconds(time)})`;
+      channel.send({
+        type: "broadcast",
+        event: "playback_sync",
+        payload: { action, time, sender: userName }
+      });
+    }
+
+    function applyRemotePlayback(action, time, sender) {
+      suppressBroadcast = true;
+      syncStatusEl.textContent = `${sender} ${action === "play" ? "played" : "paused"} @ ${formatSeconds(time)}`;
+
+      if (activeMode === "youtube" && ytPlayer && typeof ytPlayer.seekTo === "function") {
+        if (Math.abs(ytPlayer.getCurrentTime() - time) > 1.2) {
+          ytPlayer.seekTo(time, true);
+        }
+        if (action === "play") ytPlayer.playVideo();
+        else ytPlayer.pauseVideo();
+      } else if (activeMode === "html5") {
+        if (Math.abs(html5Player.currentTime - time) > 1.2) {
+          html5Player.currentTime = time;
+        }
+        if (action === "play") html5Player.play().catch(() => {});
+        else html5Player.pause();
+      }
+
+      setTimeout(() => (suppressBroadcast = false), 600);
+    }
+
+    function getCurrentPlayerState() {
+      if (activeMode === "youtube" && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+        return {
+          time: ytPlayer.getCurrentTime() || 0,
+          playing: ytPlayer.getPlayerState() === YT.PlayerState.PLAYING
+        };
+      }
+      if (activeMode === "html5") {
+        return {
+          time: html5Player.currentTime || 0,
+          playing: !html5Player.paused
+        };
+      }
+      return { time: 0, playing: false };
+    }
+
+    // Manual Force Sync Button
+    document.getElementById("sync-now-btn").addEventListener("click", () => {
+      if (!currentMediaUrl || !channel) return showToast("Load a video first");
+      const state = getCurrentPlayerState();
+      channel.send({
+        type: "broadcast",
+        event: "media_load",
+        payload: {
+          sender: userName,
+          url: currentMediaUrl,
+          time: state.time,
+          playing: state.playing
+        }
+      });
+      showToast(`Synced everyone to ${formatSeconds(state.time)}`);
+    });
+
+    // Floating Reactions
+    document.querySelectorAll(".emoji-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const emoji = btn.dataset.emoji;
+        spawnFloatingEmoji(emoji);
+        if (channel) {
+          channel.send({
+            type: "broadcast",
+            event: "reaction",
+            payload: { emoji, sender: userName }
+          });
+        }
+      });
+    });
+
+    function spawnFloatingEmoji(emoji) {
+      const layer = document.getElementById("reaction-layer");
+      const el = document.createElement("div");
+      el.className = "floating-emoji";
+      el.textContent = emoji;
+      el.style.left = `${15 + Math.random() * 70}%`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
+    // Live Chat
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text || !channel) return;
+
+      appendChatMessage(userName, text, true);
+      channel.send({
+        type: "broadcast",
+        event: "chat",
+        payload: { sender: userName, text }
+      });
+      input.value = "";
+    });
+
+    function appendChatMessage(sender, text, isSelf) {
+      const box = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = `msg ${isSelf ? "self" : ""}`;
+      div.innerHTML = `
+        <div class="msg-meta">${escapeHtml(isSelf ? "You" : sender)}</div>
+        <div>${escapeHtml(text)}</div>
+      `;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendSystemMessage(text) {
+      const box = document.getElementById("chat-messages");
+      const div = document.createElement("div");
+      div.className = "msg system";
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Header Actions
+    document.getElementById("copy-invite-btn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(window.location.href);
+      showToast("Invite link copied!");
+    });
+
+    document.getElementById("leave-btn").addEventListener("click", async () => {
+      if (channel) await sb.removeChannel(channel);
+      window.location.href = window.location.pathname;
+    });
+
+    function formatSeconds(sec) {
+      const s = Math.floor(sec || 0);
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}:${rem < 10 ? "0" : ""}${rem}`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
